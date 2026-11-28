@@ -1,7 +1,12 @@
 (() => {
   "use strict";
 
-  const API_BASE = "https://mansik-santulan-score.onrender.com";
+  const CONFIG_BASE = (window.APP_CONFIG && window.APP_CONFIG.API_BASE ? String(window.APP_CONFIG.API_BASE) : "")
+    .trim()
+    .replace(/\/+$/, "");
+  const API_BASE =
+    CONFIG_BASE ||
+    (window.location.protocol === "file:" ? "http://127.0.0.1:8000" : window.location.origin);
 
   const form = document.getElementById("predict-form");
   const submitBtn = document.getElementById("submit-btn");
@@ -201,8 +206,8 @@
   }
 
   function renderError(label, copy) {
-    errorLabelEl.textContent = label;
-    errorCopyEl.textContent = copy;
+    if (errorLabelEl) errorLabelEl.textContent = label;
+    if (errorCopyEl) errorCopyEl.textContent = copy;
     showState("error");
   }
 
@@ -281,7 +286,7 @@
     } catch (err) {
       renderError(
         "Can't reach the server",
-        `Couldn't connect to ${API_BASE}. Make sure the backend is running (uvicorn main:app --port 2200 --reload) and reachable from this page.`
+        `Couldn't connect to ${API_BASE}. Make sure the backend API is running and reachable from this page.`
       );
     } finally {
       setSubmitting(false);
